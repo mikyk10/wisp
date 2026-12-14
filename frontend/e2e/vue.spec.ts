@@ -281,9 +281,13 @@ test.describe('Escape', () => {
     await page.locator('.tag-badge').first().click()
     await expect(page.locator('.photo-tags-sheet')).toBeVisible()
 
-    await page.keyboard.press('Escape')
-
-    await expect(page.locator('.photo-tags-sheet')).not.toBeVisible()
+    // Vuetify marks an overlay as topmost in a setTimeout after it opens, and
+    // ignores Escape until then. A script can press inside that gap; a hand
+    // cannot. Press again only if the sheet is still up.
+    await expect(async () => {
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.photo-tags-sheet')).not.toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 10_000 })
   })
 
   test('closes the displays drawer and hands focus back to its trigger', async ({ page }) => {
